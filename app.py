@@ -10,6 +10,8 @@ from pathlib import Path
 
 import psutil
 
+from history import export_csv
+
 ROOT = Path(__file__).resolve().parent
 HOST = '127.0.0.1:8765'
 GIB = 1024**3
@@ -116,6 +118,10 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply({}, 403)
         if self.path == '/':
             return self.reply((ROOT/'index.html').read_bytes(), mime='text/html; charset=utf-8')
+        if self.path == '/runs.csv':
+            with lock:
+                rows = db.execute('SELECT * FROM runs ORDER BY rowid').fetchall()
+            return self.reply(export_csv(rows), mime='text/csv; charset=utf-8')
         if self.path != '/state':
             return self.reply({}, 404)
         try:

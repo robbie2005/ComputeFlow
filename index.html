@@ -32,7 +32,7 @@ textarea{width:100%;resize:vertical;margin:14px 0 8px}
 <div class="row"><small id="hint">⌘ + Enter to send</small><button id="send" disabled>Send ↑</button></div></section>
 <section><h2>Request queue</h2><p>Warm models get priority for up to 15 seconds.</p><div id="queue"></div></section>
 </div>
-<section style="margin-top:16px"><h2>Run history</h2><p>Each benchmark uses the same scheduling prompt and a 128-token output limit. Latency includes model loading and excludes queue time.</p>
+<section style="margin-top:16px"><div class="row"><h2>Run history</h2><a style="color:#75ebc5" href="/runs.csv" download="compute-flow.csv">Export all runs ↓</a></div><p>Each benchmark uses the same scheduling prompt and a 128-token output limit. Latency includes model loading and excludes queue time.</p>
 <table><thead><tr><th>Time</th><th>Model</th><th>Task</th><th>Tokens/s</th><th>Tokens</th><th>Latency</th><th>Queued</th></tr></thead><tbody id="rows"></tbody></table></section>
 <script>
 const $=id=>document.getElementById(id)
