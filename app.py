@@ -45,18 +45,29 @@ def choose(queue, warm, now):
     return 0
 
 
+def warm_model(previous, loaded):
+    """Only give priority to a model that is still resident."""
+    return previous if previous in loaded else None
+
+
 def worker():
     global active
     warm = None
     while True:
         with lock:
             lock.wait_for(lambda: pending)
+        # Ollama may have evicted the last model during an idle period.
+        try:
+            loaded = {m['name'] for m in api('ps')['models']}
+        except OSError:
+            loaded = set()
+        warm = warm_model(warm, loaded)
+        with lock:
             job = active = pending.pop(choose(pending, warm, time.monotonic()))
             job['state'] = 'Running'
         name = job['model']
         start = time.monotonic()
         try:
-            loaded = {m['name'] for m in api('ps')['models']}
             if name not in loaded:
                 if warm in loaded:
                     api('generate', dict(model=warm, keep_alive=0))

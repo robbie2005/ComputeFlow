@@ -1,5 +1,5 @@
 import unittest
-from app import choose, models
+from app import choose, models, warm_model
 from unittest.mock import patch
 
 
@@ -8,6 +8,10 @@ class Scheduling(unittest.TestCase):
 
     def test_reuse(self):
         self.assertEqual(choose(self.queue, 'b', 6), 1)
+
+    def test_evicted_model_loses_priority(self):
+        self.assertEqual(choose(self.queue, warm_model('b', set()), 6), 0)
+        self.assertEqual(choose(self.queue, warm_model('b', {'b'}), 6), 1)
 
     def test_aging(self):
         self.assertEqual(choose(self.queue, 'b', 15), 0)
