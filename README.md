@@ -1,8 +1,8 @@
 # ComputeFlow
 
-Local inference dashboard for comparing Ollama models under real system load.
-Queue benchmarks while chatting and inspect generation speed, queue delay,
-end-to-end service time and host memory availability.
+How much of the wait for a local AI response comes from the queue, and how
+much comes from running the model? ComputeFlow measures both on your Mac.
+It also tracks CPU usage, available memory and decoding speed while you chat.
 
 ![ComputeFlow running Qwen locally](preview.png)
 
@@ -22,6 +22,22 @@ python3 app.py
 
 Open [the dashboard](http://127.0.0.1:8765). Pull another local chat model
 to compare it from the selector. Stop the web server with Ctrl+C.
+
+## Try a cold start
+
+1. Close any other sessions using the test model, then run
+   `ollama stop qwen2.5:0.5b` if it is loaded.
+2. Select the model and click **Run benchmark**. Wait for the first result.
+3. Run it again within two minutes. Compare **Latency** and **Tokens/s**.
+   A faster second response can come from skipping the model load even when
+   decoding speed stays about the same.
+4. Click **Export all runs** to save the complete history as CSV. Filter the
+   task column to Benchmark before comparing models.
+
+On a 16 GiB Apple Silicon Mac the first observed run took 2.02 seconds.
+The next four took 0.62–0.70 seconds each. These five samples illustrate why
+the dashboard separates service time from generation speed. They do not
+isolate the effect of caching.
 
 ## Architecture
 
